@@ -3,7 +3,22 @@ from sklearn.model_selection import train_test_split
 
 def get_data():
     # cd BUS72030-Final 
+    # Load clean data 
     df = pd.read_csv("pollution_cleaned.csv")
+
+    features = [
+    'pollution',
+    'dew',
+    'temp',
+    'press',
+    'wnd_spd',
+    'snow',
+    'rain',
+    'wnd_dir_NE',
+    'wnd_dir_NW',
+    'wnd_dir_SE',
+    'wnd_dir_cv'
+    ]
 
     # Using 80/20 split for training and testing 
     train, test = train_test_split(
@@ -16,10 +31,10 @@ def get_data():
     # X is the weather conditions 
     # y is the pollution target 
 
-    X_train = train.drop(columns=['date', 'pollution_target'])
+    X_train = train[features]
     y_train = train['pollution_target']
 
-    X_test = test.drop(columns=['date', 'pollution_target'])
+    X_test = test[features]
     y_test = test['pollution_target']
 
     # Checking dataset dimensions
@@ -28,7 +43,7 @@ def get_data():
     print("Training target:", y_train.shape)
     print("Testing target:", y_test.shape)
     
-    return X_train, X_test, y_train, y_test
+    return X_train, X_test, y_train, y_test, features
 
 # Testing split 
 if __name__ == "__main__":
