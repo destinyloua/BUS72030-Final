@@ -1,8 +1,8 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+# cd BUS72030-Final -- if running this file specifically for testing 
 
 def get_data():
-    # cd BUS72030-Final 
     # Load clean data 
     df = pd.read_csv("pollution_cleaned.csv")
 
