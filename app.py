@@ -3,6 +3,8 @@ import pandas as pd
 from data_split import get_data
 import linear_regression as lr
 from sklearn.linear_model import LinearRegression
+import knn as k
+from sklearn.neighbors import KNeighborsRegressor
 import cross_validation as cv
 
 # Page configuration
@@ -19,7 +21,7 @@ page = st.sidebar.radio(
     [
         "Home",
         "Multiple Linear Regression",
-        "Model 2",
+        "KNN",
         "Model 3", 
         "Model Comparison"
     ]
@@ -105,14 +107,69 @@ elif page == "Multiple Linear Regression":
         y="Coefficient",
         horizontal=True
     )
+
     st.write(
         "explain this"
     )
 
-# Model 2 page
-elif page == "Model 2":
-    st.title("Model 2")
-    st.write("Explore the results of Model 2.")
+# KNN page
+elif page == "KNN":
+    st.title("KNN")
+    st.write("Explore the results of the KNN model.")
+
+    mae, rmse, r2, y_test, pred = k.run_model()
+
+    # Display visuals
+    st.subheader("Actual vs. Predicted Pollution")
+
+    chart_data = pd.DataFrame({
+        "Actual Pollution": y_test.values[:500],
+        "Predicted Pollution": pred[:500]
+    })
+
+    st.line_chart(chart_data)
+
+    st.write(
+        "This chart compares the actual pollution levels with the values "
+        "predicted by the KNN Regression model, for the first 500 data points."
+    )
+
+    # Display predicted results table
+    st.subheader("Actual vs. Predicted Results (First 100 Rows)")
+
+    results = pd.DataFrame({
+        "Actual Pollution": y_test.values,
+        "Predicted Pollution": pred
+    })
+
+    st.dataframe(results.head(100), use_container_width=True)
+
+    # Display evaluation metrics
+    st.subheader("Model Performance")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("MAE", f"{mae:.2f}")
+    col2.metric("RMSE", f"{rmse:.2f}")
+    col3.metric("R²", f"{r2:.2f}")
+
+    st.caption(
+        "**MAE**: "
+    )
+
+    st.caption(
+        "**RMSE**: "
+    )
+
+    st.caption(
+        "**R²**: "
+    )
+
+    st.subheader("Scaling for KNN")
+    st.write(
+        "StandardScaler (scikitlearn) was used to scale the predictor variables "
+        "before calculating distances. This ensures fair nearest-neighbor comparisons."
+    )
 
 # Model 3 page
 elif page == "Model 3":
@@ -122,31 +179,68 @@ elif page == "Model 3":
 # Model comparison page
 elif page == "Model Comparison":
     st.title("Model Comparison")
-    st.write("Compare the general performance of different models.")
+    st.write("Compare the cross-validation performance of different models.")
 
+    # Load training data
     X_train, X_test, y_train, y_test, features = get_data()
 
-    # Multiple Linear Regression cross-validation
+    # Cross-validation for Multiple Linear Regression
     lr_cv = cv.evaluate_model_cv(
-        LinearRegression(),
-        X_train,
-        y_train
+        LinearRegression(), X_train, y_train
     )
 
-    st.subheader("Multiple Linear Regression")
+    # Cross-validation for KNN Regression
+    knn_cv = cv.evaluate_model_cv(
+        KNeighborsRegressor(), X_train, y_train, scale=True
+    )
 
-    lr_average = lr_cv.mean()
+    # Model 3 cross-validation goes here
+
+    # Calculate average results
+    comparison = pd.DataFrame({
+        "Model": [
+            "Multiple Linear Regression",
+            "KNN Regression"
+            # Add Model 3 here
+        ],
+
+        "MAE": [
+            lr_cv["MAE"].mean(),
+            knn_cv["MAE"].mean()
+            # Add Model 3 MAE here
+        ],
+
+        "RMSE": [
+            lr_cv["RMSE"].mean(),
+            knn_cv["RMSE"].mean()
+            # Add Model 3 RMSE here
+        ],
+
+        "R²": [
+            lr_cv["R2"].mean(),
+            knn_cv["R2"].mean()
+            # Add Model 3 R² here
+        ]
+    })
+
+    # Display comparison table
+    st.subheader("Cross-Validation Results")
+    st.dataframe(comparison.round(3), use_container_width=True)
+
+    # Display comparison charts
+    st.subheader("Model Performance Comparison")
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("Average MAE", f"{lr_average['MAE']:.2f}")
-    col2.metric("Average RMSE", f"{lr_average['RMSE']:.2f}")
-    col3.metric("Average R²", f"{lr_average['R2']:.3f}")
+    with col1:
+        st.write("**MAE**")
+        st.bar_chart(comparison, x="Model", y="MAE")
 
-    st.subheader("Individual Fold Results")
-    st.dataframe(lr_cv, use_container_width=True)
+    with col2:
+        st.write("**RMSE**")
+        st.bar_chart(comparison, x="Model", y="RMSE")
 
-    # Model 2 cross-validation
-
-    # Model 3 cross-validation
+    with col3:
+        st.write("**R²**")
+        st.bar_chart(comparison, x="Model", y="R²")
 
