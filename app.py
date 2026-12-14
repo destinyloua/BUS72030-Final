@@ -5,6 +5,8 @@ import linear_regression as lr
 from sklearn.linear_model import LinearRegression
 import knn as k
 from sklearn.neighbors import KNeighborsRegressor
+import random_forest as r 
+from sklearn.ensemble import RandomForestRegressor
 import cross_validation as cv
 
 # Page configuration
@@ -22,7 +24,7 @@ page = st.sidebar.radio(
         "Home",
         "Multiple Linear Regression",
         "KNN",
-        "Model 3", 
+        "Random Forest", 
         "Model Comparison"
     ]
 )
@@ -54,7 +56,12 @@ elif page == "Multiple Linear Regression":
         "Predicted Pollution": pred[:500]
     })
 
-    st.line_chart(chart_data)
+    st.line_chart(
+    chart_data,    
+    x_label="Observations",
+    y_label="Pollution Level"
+    )
+    
     st.write(
         "This chart compares the actual pollution levels with the values "
         "predicted by the Multiple Linear Regression model, for the first 500 data points. "
@@ -69,11 +76,9 @@ elif page == "Multiple Linear Regression":
     })
 
     st.dataframe(
-        results.head(100),
-        use_container_width=True
-    )
+        results.head(100), width="stretch")
 
-     # Display evaluation metrics
+    # Display evaluation metrics
     st.subheader("Model Performance")
 
     col1, col2, col3 = st.columns(3)
@@ -114,7 +119,7 @@ elif page == "Multiple Linear Regression":
 
 # KNN page
 elif page == "KNN":
-    st.title("KNN")
+    st.title("K Nearest-Neighbour Regression")
     st.write("Explore the results of the KNN model.")
 
     mae, rmse, r2, y_test, pred = k.run_model()
@@ -127,7 +132,11 @@ elif page == "KNN":
         "Predicted Pollution": pred[:500]
     })
 
-    st.line_chart(chart_data)
+    st.line_chart(
+    chart_data,    
+    x_label="Observations",
+    y_label="Pollution Level"
+    )
 
     st.write(
         "This chart compares the actual pollution levels with the values "
@@ -142,7 +151,7 @@ elif page == "KNN":
         "Predicted Pollution": pred
     })
 
-    st.dataframe(results.head(100), use_container_width=True)
+    st.dataframe(results.head(100), width="stretch")
 
     # Display evaluation metrics
     st.subheader("Model Performance")
@@ -165,16 +174,82 @@ elif page == "KNN":
         "**R²**: "
     )
 
+    st.write(
+        "explain this"
+    )
+
     st.subheader("Scaling for KNN")
     st.write(
         "StandardScaler (scikitlearn) was used to scale the predictor variables "
         "before calculating distances. This ensures fair nearest-neighbor comparisons."
     )
 
-# Model 3 page
-elif page == "Model 3":
-    st.title("Model 3")
-    st.write("Explore the results of Model 3.")
+# Random Forest page
+elif page == "Random Forest":
+    st.title("Random Forest Regression")
+    st.write("Explore the results of the Random Forest Regression model")
+
+    mae, rmse, r2, y_test, pred = r.run_model()
+
+    # Display visuals
+    st.subheader("Actual vs. Predicted Pollution")
+
+    chart_data = pd.DataFrame({
+        "Actual Pollution": y_test.values[:500],
+        "Predicted Pollution": pred[:500]
+    })
+
+    st.line_chart(
+        chart_data,    
+        x_label="Observations",
+        y_label="Pollution Level"
+    )
+
+    st.write(
+        "This chart compares the actual pollution levels with the values "
+        "predicted by the Random Forest model, for the first 500 data points."
+    )
+
+    # Display predicted results table
+    st.subheader("Actual vs. Predicted Results (First 100 Rows)")
+
+    results = pd.DataFrame({
+        "Actual Pollution": y_test.values,
+        "Predicted Pollution": pred
+    })
+
+    st.dataframe(results.head(100), width="stretch")
+
+    # Display evaluation metrics
+    st.subheader("Model Performance")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("MAE", f"{mae:.2f}")
+    col2.metric("RMSE", f"{rmse:.2f}")
+    col3.metric("R²", f"{r2:.2f}")
+
+    st.caption(
+        "**MAE**: "
+    )
+
+    st.caption(
+        "**RMSE**: "
+    )
+
+    st.caption(
+        "**R²**: "
+    )
+
+    st.write(
+        "explain this"
+    )
+    st.subheader("Scaling for Random Forest Regression")
+    st.write(
+        "StandardScaler (scikitlearn) was used to scale the predictor variables "
+        "before calculating distances. This ensures fair nearest-neighbor comparisons."
+    )
+
 
 # Model comparison page
 elif page == "Model Comparison":
@@ -194,38 +269,42 @@ elif page == "Model Comparison":
         KNeighborsRegressor(), X_train, y_train, scale=True
     )
 
-    # Model 3 cross-validation goes here
+    # Cross-validation for Random Forest Regression 
+    rf_cv = cv.evaluate_model_cv(
+        RandomForestRegressor(), X_train, y_train, scale=True
+    )
 
     # Calculate average results
     comparison = pd.DataFrame({
         "Model": [
-            "Multiple Linear Regression",
-            "KNN Regression"
-            # Add Model 3 here
+            "Multiple Linear",
+            "KNN", 
+            "Random Forest"
+           
         ],
 
         "MAE": [
             lr_cv["MAE"].mean(),
-            knn_cv["MAE"].mean()
-            # Add Model 3 MAE here
+            knn_cv["MAE"].mean(), 
+            rf_cv["MAE"].mean()
         ],
 
         "RMSE": [
             lr_cv["RMSE"].mean(),
-            knn_cv["RMSE"].mean()
-            # Add Model 3 RMSE here
+            knn_cv["RMSE"].mean(), 
+            rf_cv["RMSE"].mean()
         ],
 
         "R²": [
             lr_cv["R2"].mean(),
-            knn_cv["R2"].mean()
-            # Add Model 3 R² here
+            knn_cv["R2"].mean(),
+            rf_cv["R2"].mean()
         ]
     })
 
     # Display comparison table
     st.subheader("Cross-Validation Results")
-    st.dataframe(comparison.round(3), use_container_width=True)
+    st.dataframe(comparison.round(3), width="stretch")
 
     # Display comparison charts
     st.subheader("Model Performance Comparison")

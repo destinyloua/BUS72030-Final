@@ -1,6 +1,6 @@
+# splitting data for testing and training 
 import pandas as pd
 from sklearn.model_selection import train_test_split
-# cd BUS72030-Final -- if running this file specifically for testing 
 
 def get_data():
     # Load clean data 

@@ -5,7 +5,6 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.base import clone
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-
 def evaluate_model_cv(model, X_train, y_train, scale=False):
     tscv = TimeSeriesSplit(n_splits=5)
 
