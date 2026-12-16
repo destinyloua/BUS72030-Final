@@ -18,7 +18,7 @@ def evaluate_model_cv(model, X_train, y_train, scale=False):
         y_fold_train = y_train.iloc[train_index]
         y_fold_val = y_train.iloc[val_index]
 
-        # Feature scaling (KNN only)
+        # Feature scaling (KNN and Random Forest)
         if scale:
             scaler = StandardScaler()
             X_fold_train = scaler.fit_transform(X_fold_train)

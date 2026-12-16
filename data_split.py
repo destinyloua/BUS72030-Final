@@ -46,5 +46,5 @@ def get_data():
     return X_train, X_test, y_train, y_test, features
 
 # Testing split 
-if __name__ == "__main__":
-    get_data()
+# if __name__ == "__main__":
+#     get_data()
