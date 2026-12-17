@@ -25,7 +25,8 @@ page = st.sidebar.radio(
         "Multiple Linear Regression",
         "KNN",
         "Random Forest", 
-        "Model Comparison"
+        "Model Comparison", 
+        "References"
     ]
 )
 
@@ -36,21 +37,32 @@ if page == "Home":
     st.write(
         "Destiny Louangsombath & Liam Cabarle"
     )
+
+    st.subheader("Problem Definition")
     st.write(
+        "The objective of this project is to predict future air pollution levels (represented " \
+        "by the pollution variable) using weather and environmental factors such as temperature, " \
+        "dew point, atmospheric pressure, wind direction, wind speed, snowfall, and rainfall in " \
+        "Beijing, China. We will use three different algorithms to address this forecasting problem: " \
         "*Can we predict the next air pollution level using " \
         "the current air pollution level and weather conditions?* "
     )
 
-    st.subheader("Dataset Overview")
     st.write("Dataset Source: https://www.kaggle.com/datasets/rupakroy/lstm-datasets-multivariate-univariate ")
-    st.write("The dataset has 9 columns and 43,800 rows of air pollution records collected by " \
-        "the US Embassy every hour for 5 years, from 2010 to 2014, in Beijing, China. "
-        )
+
 
 # Multiple Linear Regression page
 elif page == "Multiple Linear Regression":
     st.title("Multiple Linear Regression")
     st.write("Explore the results of the Multiple Linear Regression model.")
+    st.write("Multiple linear regression is a supervised machine learning algorithm that "
+    "is used for predicting a continuous outcome based on multiple independent variables "
+    "(Geeks for geeks, 2025) . In this project, the independent variables are the weather " \
+    "conditions, while the outcome (dependent variable) is the pollution level for the next hour. " \
+    "This model assumes that the relationship between the weather conditions and the predicted " \
+    "pollution is linear (Geeks for geeks, 2025). Our web app also displays the regression " \
+    "coefficients on the dedicated multiple linear regression page. "
+    )
 
     mae, rmse, r2, y_test, pred, coef = lr.run_model()
     
@@ -110,6 +122,13 @@ elif page == "Multiple Linear Regression":
 elif page == "KNN":
     st.title("K Nearest-Neighbour Regression")
     st.write("Explore the results of the KNN model.")
+    st.write("The KNN is a supervised learning algorithm that is non-parametric, meaning " \
+    "it does not assume that the data follows a specific mathematical formula or distribution. "
+    "(Team, 2026) This algorithm uses proximity to make predictions about the grouping of a data " \
+    "point. (Kavlakoglu, 2021) In our project, we used the environmental variables and the pollution " \
+    "level as predictors. The KNN looks at historical observations with similar weather conditions " \
+    "to predict future air pollution conditions."
+    )
 
     mae, rmse, r2, y_test, pred = k.run_model()
 
@@ -161,6 +180,14 @@ elif page == "KNN":
 elif page == "Random Forest":
     st.title("Random Forest Regression")
     st.write("Explore the results of the Random Forest Regression model")
+    st.write("Random forest regression is a supervised machine learning algorithm that creates " \
+    "multiple random decision trees and combines the outputs to create a continuous prediction "
+    "(Maddula, 2026). It takes the average output from the trees instead of relying on a single " \
+    "model (Maddula, 2026). In this project, we created 100 random decision trees for the model " \
+    "to learn historical patterns from. Although this algorithm generates random decsion trees, " \
+    "the chronological order of the training and testing data is preserved. It is strictly learning " \
+    "relationships between the inputs (independent variables) and the target values."
+    )
 
     mae, rmse, r2, y_test, pred = r.run_model()
 
@@ -300,3 +327,22 @@ elif page == "Model Comparison":
     st.write("Overall, the Multiple Linear Regression model appears to be the most accurate model out of " \
         "the three we experimented with in this project. "
         )
+
+# Project references and resources 
+elif page == "References":
+    st.title("References")
+    st.write(
+        "Belcic, I., & Stryker, C. (2025, September 12). What is supervised learning? Retrieved from IBM: https://www.ibm.com/think/topics/supervised-learning  \n\n" \
+        "Boeckmann, C. (2026, August 18). What Is Dewpoint? The Real Reason Air Feels Hot and Sticky. Retrieved from Almanac: https://www.almanac.com/dewpoint  \n\n" \
+        "Geeks for geeks. (2025, July 23). Multiple Linear Regression With scikit-learn. Retrieved from geeks for geeks: https://www.geeksforgeeks.org/machine-learning/multiple-linear-regression-with-scikit-learn/  \n\n" \
+        "Geeks for geeks. (2025, July 23). Normalization and Scaling. Retrieved from geeks for geeks: https://www.geeksforgeeks.org/data-analysis/normalization-and-scaling/  \n\n" \
+        "Government of Canada. (2025, May 16). Infographic: What is fine particulate matter (PM2.5)? Retrieved from Canada.ca: https://www.canada.ca/en/health-canada/services/publications/healthy-living/infographic-fine-particulate-matter.html  \n\n" \
+        "Grier, C. L. (2026, October 17). How Does Wind Impact Air Quality? Retrieved from Ecologic Life: https://ecologiclife.com/how-does-wind-impact-air-quality.html#google_vignette  \n\n" \
+        "Kavlakoglu, E. (2021, October 4). What is the k-nearest neighbors (KNN) algorithm? Retrieved from IBM: https://www.ibm.com/think/topics/knn  \n\n" \
+        "Maddula, S. (2026, June 17). Random Forest Regression: A Complete Guide. Retrieved from datacamp: https://www.datacamp.com/tutorial/random-forest-regression  \n\n" \
+        "Team, S. F. (2026, July 20). Parametric vs Nonparametric Tests: How to Choose. Retrieved from Statistics Fundamentals: https://statisticsfundamentals.com/hypothesis-testing/parametric-vs-nonparametric-tests/  \n\n" \
+        "Tian, X., Cui, K., Sheu, H.-L., Hsieh, Y.-K., & Yu, F. (2021, August). Effects of Rain and Snow on the Air Quality Index, PM2.5 Levels, and Dry Deposition Flux of PCDD/Fs. Aerosol and Air Quality Research, 21(8), 210158. doi:10.4209/aaqr.210158  \n\n" \
+        "University Corporation for Atmospheric Research. (n.d.). How Weather Affects Air Quality. Retrieved from UCAR Center for Science Education: https://scied.ucar.edu/learning-zone/air-quality/how-weather-affects-air-quality   \n\n" \
+        "University Corporation for Atmospheric Research. (n.d.). The Highs and Lows of Air Pressure. Retrieved from UCAR Center for Science Education: https://scied.ucar.edu/learning-zone/how-weather-works/highs-and-lows-air-pressure  \n\n" \
+    )
+
